@@ -8,43 +8,42 @@
 </head>
 <body>
 <div id="app">
-<header>
-<div class="brand">V<span>●</span></div>
-<div><h1>Vedio Creation</h1><p>Create Islamic Shorts in Urdu</p></div>
-</header>
+<header><div class="brand">V<span>●</span></div><div><h1>Vedio Creation</h1><p>Create Islamic Shorts with English text and Hindi voice</p></div></header>
 <main>
 <section class="panel">
 <h2>Choose a Topic</h2>
 <input id="search" placeholder="Search topics...">
 <select id="topic" aria-label="Choose an Islamic topic"></select>
-<label for="hadith">Original Hadith Text (optional Arabic quotation)</label>
-<textarea id="hadith" rows="3" placeholder="Enter the exact verified Hadith text"></textarea>
+<label for="hadith">Exact Hadith Text (Arabic or verified translation)</label>
+<textarea id="hadith" rows="3" placeholder="Enter the exact Hadith text. Do not paraphrase it here."></textarea>
 <label for="source">Book and Reference</label>
 <input id="source" placeholder="Book name and Hadith number">
 <label for="grade">Authenticity Grade</label>
 <select id="grade">
-<option value="درجہ درج کریں">Choose a grade</option>
-<option value="صحیح">Sahih</option>
-<option value="حسن">Hasan</option>
-<option value="تحقیق درکار">Needs verification</option>
+<option value="">Choose a grade</option>
+<option value="Sahih">Sahih</option>
+<option value="Hasan">Hasan</option>
+<option value="Needs verification">Needs verification</option>
 </select>
-<button id="draft">Generate Urdu Script</button>
+<button id="draft">Generate English Text + Hindi Voice Script</button>
 </section>
 <section class="panel">
-<h2>Review and Approve Script</h2>
-<label for="hook">Opening Hook (Hadith-based)</label>
-<textarea id="hook" rows="2" placeholder="Your Urdu opening hook will appear here"></textarea>
-<label for="script">Video Script (Urdu)</label>
-<textarea id="script" rows="7" placeholder="Your Urdu narration and subtitles draft will appear here"></textarea>
-<p class="note">Verify the exact Hadith, reference and authenticity with a reliable source or qualified scholar. This app does not invent or independently verify Hadith.</p>
+<h2>Review and Approve</h2>
+<label for="hook">Opening Hook (English on-screen text)</label>
+<textarea id="hook" rows="2" placeholder="English opening hook appears here"></textarea>
+<label for="script">Video Text / English Subtitles</label>
+<textarea id="script" rows="7" placeholder="English text for the video appears here"></textarea>
+<label for="narration">Hindi Voice Narration (spoken)</label>
+<textarea id="narration" rows="7" placeholder="Hindi narration appears here"></textarea>
+<p class="note">The English text and Hindi narration are separate. The narration uses Hindi (India). Verify the Hadith wording, reference and grade with a reliable source or qualified scholar.</p>
 <button class="approve" id="approve">Approve Script</button>
 <p id="status">Waiting for your script.</p>
 </section>
 <section class="panel">
-<h2>Urdu Voice Test</h2>
-<button id="speak">Play Urdu Voice Sample</button>
-<p class="note">Narration language: natural Urdu as commonly spoken in India and Pakistan—not Arabic. Arabic is used only for original Quran or Hadith quotations when appropriate.</p>
-<p class="note">Prototype limitation: animated scenes and MP4 rendering are not included yet. Voice availability depends on your device.</p>
+<h2>Hindi Voice Test</h2>
+<button id="speak">Play Hindi Voice</button>
+<p class="note">Voice language: Hindi (India), hi-IN. The actual voice depends on the Hindi voices installed on your Android device.</p>
+<p class="note">Prototype limitation: animated scenes and MP4 rendering are not included yet.</p>
 </section>
 </main>
 <footer>Powered by Ameen</footer>
