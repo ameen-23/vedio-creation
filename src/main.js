@@ -1,4 +1,5 @@
 import './style.css';
+import { Share } from '@capacitor/share';
 const $=id=>document.getElementById(id);
 const P={
 ultrasonic:{sensor:'HC-SR04 ultrasonic sensor',pins:[['VCC','5V'],['GND','GND'],['TRIG','D9'],['ECHO','D10']],parts:['HC-SR04 sensor'],why:'It sends an ultrasonic pulse and measures the time for the echo to return. Distance is calculated from round-trip time.',lesson:'Sound reflects from an object. The Arduino converts echo time into distance.',video:'hc-sr04 arduino tutorial'},
@@ -117,58 +118,61 @@ function wiring(p){
 }
 function render(){const q=$('search').value.toLowerCase().trim(),cat=$('category').value,items=data.filter(p=>(cat==='all'||p.category===cat)&&(!q||(p.title+' '+p.category+' '+p.sensor).toLowerCase().includes(q)));$('count').textContent='Showing '+items.length+' of '+data.length+' projects';$('projectGrid').innerHTML=items.map(p=>'<button class="project-card" data-id="'+p.id+'"><div class="card-image">'+photoPlaceholder(p.title)+'<img class="real-project-image" data-photo-id="'+p.id+'" alt="" loading="lazy"></div><div class="card-info"><span class="tag">'+p.category+'</span><h3>'+p.title+'</h3><p>'+p.sensor+'</p><span class="open-label">View project →</span></div></button>').join('');$('projectGrid').querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openProject(Number(el.dataset.id)));const observe=img=>{const p=data.find(x=>x.id===Number(img.dataset.photoId));if(!p)return;if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();attachPhoto(img,null,p);}},{rootMargin:'350px'});io.observe(img);}else attachPhoto(img,null,p);};$('projectGrid').querySelectorAll('.real-project-image').forEach(observe);}
 
-/* AI-generated project images: stored locally in IndexedDB, separately for every project. */
+/* AI-app handoff: Android share chooser, no provider API keys or in-app image generation. */
 const AI_DB='ameen-project-ai-images-v1';
 function openImageDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(AI_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function getProjectImage(id,type){try{const db=await openImageDB();return await new Promise((resolve,reject)=>{const r=db.transaction('images').objectStore('images').get(id+':'+type);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}catch{return null;}}
 async function saveProjectImage(id,type,dataUrl){const db=await openImageDB();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(dataUrl,id+':'+type);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);});}
 function imagePrompt(p,type){
- if(type==='thumbnail')return 'Create a photorealistic, clear educational project thumbnail for an electronics learning app. Project title: "'+p.title+'". Show the actual assembled project as a realistic tabletop prototype, with an Arduino Uno R3 and the correct modules/components: '+p.parts.join(', ')+'. Make the main project easy to recognize, clean bright workshop background, professional product photography, no people, no logos, no watermarks, no decorative text, landscape 4:3 composition. It must visually match the project title, not a generic Arduino board.';
- return 'Create a technically accurate, clean electronics circuit wiring diagram for the project "'+p.title+'". Controller: Arduino Uno R3. Sensor/module: '+p.sensor+'. Show every connection exactly as follows: '+p.connections.map(x=>x[0]+' connects to '+x[1]).join('; ')+'. Include clearly readable labels for every board pin and module terminal, distinct color-coded wires, component names, a white background, neat schematic layout, educational textbook style. Do not invent extra connections. Add a small safety note to verify voltage and disconnect power before wiring.';
+ const board=p.board||'Arduino Uno R3';
+ if(type==='thumbnail')return 'Create a photorealistic educational project thumbnail for the electronics project "'+p.title+'". Show the real assembled prototype clearly, using '+board+' and these exact project components: '+p.parts.join(', ')+'. The image must communicate the project title, not show a generic Arduino board. Bright clean electronics workbench, realistic wires and modules, polished product photography, landscape 4:3 composition, no text, no logos, no watermark.';
+ return 'Create a technically accurate educational circuit wiring diagram for the project "'+p.title+'". Controller board: '+board+'. Sensor/module: '+p.sensor+'. Draw and label the board pins and module terminals, and show exactly these connections: '+p.connections.map(x=>x[0]+' connects to '+x[1]).join('; ')+'. Use distinct wire colors, readable labels, clean white background and neat schematic layout. Do not invent connections or components. Add a small note: verify voltage and disconnect power before wiring.';
 }
 function openAIImageEditor(id,type){
  const p=data.find(x=>x.id===id);if(!p)return;
- $('aiImageTitle').textContent=(type==='thumbnail'?'Generate project thumbnail':'Generate circuit diagram')+' · '+p.title;
+ $('aiImageTitle').textContent=(type==='thumbnail'?'Create thumbnail':'Create circuit diagram')+' · '+p.title;
  $('aiImagePrompt').value=imagePrompt(p,type);$('aiImageProject').value=String(id);$('aiImageType').value=type;
- $('aiImagePreview').classList.add('hidden');$('aiImageStatus').textContent='Connect an image-capable provider, then generate.';
- const provider=localStorage.getItem('ameen-ai-provider')||'gemini';$('aiProvider').value=provider;
- $('aiApiKey').value=localStorage.getItem('ameen-ai-key-'+provider)||'';
+ $('aiImageStatus').textContent='Tap Open AI App to share this ready-made prompt, then generate the image in the AI app.';
  $('aiImageModal').classList.remove('hidden');document.body.classList.add('locked');
 }
 function closeAIImageEditor(){$('aiImageModal').classList.add('hidden');document.body.classList.remove('locked');}
 $('aiImageClose').onclick=closeAIImageEditor;
 $('aiImageModal').addEventListener('click',e=>{if(e.target===$('aiImageModal'))closeAIImageEditor();});
-$('aiProvider').onchange=()=>{$('aiApiKey').value=localStorage.getItem('ameen-ai-key-'+$('aiProvider').value)||'';$('aiProviderNote').textContent=$('aiProvider').value==='claude'?'Claude API does not return generated image files. Use OpenAI or Gemini for automatic image creation.':'Your API key is saved only in this browser on this device. API usage may be billed by the provider.';};
-$('aiConnect').onclick=()=>{const provider=$('aiProvider').value,key=$('aiApiKey').value.trim();if(!key){$('aiImageStatus').textContent='Paste your '+provider+' API key first.';return;}localStorage.setItem('ameen-ai-provider',provider);localStorage.setItem('ameen-ai-key-'+provider,key);$('aiImageStatus').textContent=provider+' key saved on this device. Ready to generate.';};
-let pendingAIImage=null;
-$('aiGenerate').onclick=async()=>{
- const provider=$('aiProvider').value,key=$('aiApiKey').value.trim(),prompt=$('aiImagePrompt').value.trim();
- if(!key){$('aiImageStatus').textContent='Connect '+provider+' with an API key first.';return;}
- localStorage.setItem('ameen-ai-provider',provider);localStorage.setItem('ameen-ai-key-'+provider,key);
- if(provider==='claude'){$('aiImageStatus').textContent='Claude API does not return generated images. Select OpenAI or Gemini to create and automatically save an image.';return;}
- $('aiGenerate').disabled=true;$('aiImageStatus').textContent='Sending project title and diagram instructions to '+provider+'…';
+$('aiOpenApp').onclick=async()=>{
+ const p=data.find(x=>x.id===Number($('aiImageProject').value));if(!p)return;
+ const prompt=$('aiImagePrompt').value.trim();
+ const shareText='Please create this image for my electronics project "'+p.title+'":\n\n'+prompt+'\n\nReturn the generated image. I will save it and import it back into AMEEN Arduino Projects Studio.';
  try{
-  let dataUrl='';
-  if(provider==='openai'){
-   const res=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'gpt-image-1',prompt,size:'1024x1024'})});
-   const json=await res.json();if(!res.ok)throw new Error(json.error?.message||'OpenAI image request failed ('+res.status+').');
-   if(json.data?.[0]?.b64_json)dataUrl='data:image/png;base64,'+json.data[0].b64_json;else if(json.data?.[0]?.url){const imgRes=await fetch(json.data[0].url);dataUrl=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(imgRes.blob());});}
-  }else if(provider==='gemini'){
-   const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key='+encodeURIComponent(key);
-   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:['TEXT','IMAGE']}})});
-   const json=await res.json();if(!res.ok)throw new Error(json.error?.message||'Gemini image request failed ('+res.status+').');
-   const part=(json.candidates||[]).flatMap(c=>c.content?.parts||[]).find(x=>x.inlineData?.data);
-   if(part)dataUrl='data:'+(part.inlineData.mimeType||'image/png')+';base64,'+part.inlineData.data;
-  }
-  if(!dataUrl)throw new Error('The provider returned no image. Check model access, API billing and key permissions.');
-  pendingAIImage={id:Number($('aiImageProject').value),type:$('aiImageType').value,dataUrl};
-  $('aiImagePreview').src=dataUrl;$('aiImagePreview').classList.remove('hidden');$('aiImageStatus').textContent='Image created. Saving it to this project automatically…';
-  $('aiImageSave').classList.remove('hidden');$('aiImageSave').click();
- }catch(err){$('aiImageStatus').textContent='Could not generate image: '+err.message+' Check internet, API key, model access and provider billing.';}
- finally{$('aiGenerate').disabled=false;}
+  await Share.share({title:'Create image for '+p.title,text:shareText,dialogTitle:'Choose ChatGPT, Gemini, Claude or another AI app'});
+  $('aiImageStatus').textContent='Prompt shared. In the selected AI app, send the prompt and generate the image. Save the result to your device, return here, and tap Import generated image.';
+ }catch(err){
+  try{await navigator.clipboard.writeText(shareText);$('aiImageStatus').textContent='Could not open Android share chooser. Prompt copied to clipboard; open your AI app and paste it.';}
+  catch{$('aiImageStatus').textContent='Share was cancelled or unavailable. Select and copy the prompt below, then paste it into your AI app.';}
+ }
 };
-$('aiImageSave').onclick=async()=>{if(!pendingAIImage)return;try{await saveProjectImage(pendingAIImage.id,pendingAIImage.type,pendingAIImage.dataUrl);const p=data.find(x=>x.id===pendingAIImage.id);if(pendingAIImage.type==='thumbnail'){photoCache.delete(p.id);document.querySelectorAll('[data-photo-id="'+p.id+'"]').forEach(img=>{img.src=pendingAIImage.dataUrl;img.classList.add('loaded');img.parentElement.classList.add('photo-loaded');});const detail=$('detailRealPhoto');if(detail&&detail.isConnected){detail.src=pendingAIImage.dataUrl;detail.classList.add('loaded');detail.parentElement.classList.add('photo-loaded');$('detailImageCredit').textContent='AI-generated project thumbnail · saved on this device.';}}else if(Number($('detailTitle').dataset.projectId)===p.id){$('detailWiringImage').innerHTML='<img class="saved-circuit-image" src="'+pendingAIImage.dataUrl+'" alt="AI-generated circuit diagram for '+esc(p.title)+'">';}pendingAIImage=null;$('aiImageStatus').textContent='Saved to '+p.title+'. This image will replace the default visual for this project on this device.';$('aiImageSave').classList.add('hidden');}catch(e){$('aiImageStatus').textContent='Could not save image: '+e.message;}}
-
+$('aiImportImage').onclick=()=>$('aiImageFile').click();
+$('aiImageFile').onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){$('aiImageStatus').textContent='Please choose an image file.';return;}
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const id=Number($('aiImageProject').value),type=$('aiImageType').value,dataUrl=reader.result;
+   await saveProjectImage(id,type,dataUrl);
+   const p=data.find(x=>x.id===id);
+   if(type==='thumbnail'){
+    photoCache.delete(p.id);
+    document.querySelectorAll('[data-photo-id="'+p.id+'"]').forEach(img=>{img.src=dataUrl;img.classList.add('loaded');if(img.parentElement)img.parentElement.classList.add('photo-loaded');});
+    const detail=$('detailRealPhoto');if(detail&&detail.isConnected){detail.src=dataUrl;detail.classList.add('loaded');detail.parentElement.classList.add('photo-loaded');$('detailImageCredit').textContent='Image imported from your selected AI app · saved on this device.';}
+   }else if(Number($('detailTitle').dataset.projectId)===p.id){
+    $('detailWiringImage').innerHTML='<img class="saved-circuit-image" src="'+dataUrl+'" alt="Imported circuit diagram for '+esc(p.title)+'">';
+   }
+   $('aiImageStatus').textContent='Imported and saved to '+p.title+'. The project visual has been replaced on this device.';
+  }catch(err){$('aiImageStatus').textContent='Could not save the image: '+err.message;}
+  e.target.value='';
+ };
+ reader.readAsDataURL(file);
+};
 function openProject(id){const p=data.find(x=>x.id===id);$('detailTitle').dataset.projectId=String(p.id);$('detailTitle').textContent=p.title;$('detailCategory').textContent=p.category;$('detailProjectImage').innerHTML='<div class="detail-photo-wrap">'+photoPlaceholder(p.title)+'<img id="detailRealPhoto" class="detail-real-photo" alt="" loading="eager"></div>';$('detailImageCredit').textContent='Searching openly licensed real project photographs…';attachPhoto($('detailRealPhoto'),$('detailImageCredit'),p);getProjectImage(p.id,'circuit').then(saved=>$('detailWiringImage').innerHTML=saved?'<img class="saved-circuit-image" src="'+saved+'" alt="Saved AI circuit diagram for '+esc(p.title)+'">':wiring(p));$('detailDescription').textContent=p.why;$('detailWorking').textContent=p.lesson;$('parts').innerHTML=p.parts.map(x=>'<li><span>'+esc(x)+'</span><b>× 1</b></li>').join('');$('connections').innerHTML=p.connections.map(x=>'<li><b>'+esc(x[0])+'</b><span>→</span>'+esc(x[1])+'</li>').join('');$('code').textContent=p.code;$('videoLink').href=p.video;$('projectModal').classList.remove('hidden');document.body.classList.add('locked');}
 function close(){ $('projectModal').classList.add('hidden');document.body.classList.remove('locked');}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-image]');if(b){e.preventDefault();e.stopPropagation();openAIImageEditor(Number($('detailTitle').dataset.projectId),b.dataset.aiImage);}});
