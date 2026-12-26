@@ -1,1 +1,54 @@
-<!doctype html><html lang="ur" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b16"><title>Vedio Creation</title></head><body><div id="app"><header><div class="brand">V<span>●</span></div><div><h1>Vedio Creation</h1><p>اسلامی شارٹس بنانے کا آسان طریقہ</p></div></header><main><section class="panel"><h2>موضوع منتخب کریں</h2><input id="search" placeholder="موضوع تلاش کریں..."><select id="topic"></select><label>حدیث کا اصل متن</label><textarea id="hadith" rows="3" placeholder="مستند حدیث یہاں درج کریں"></textarea><label>کتاب اور حوالہ</label><input id="source" placeholder="کتاب اور حدیث نمبر"><label>درجۂ صحت</label><select id="grade"><option>درجہ درج کریں</option><option>صحیح</option><option>حسن</option><option>تحقیق درکار</option></select><button id="draft">اردو اسکرپٹ تیار کریں</button></section><section class="panel"><h2>اسکرپٹ کا جائزہ اور منظوری</h2><label>حدیث پر مبنی ابتدائی Hook</label><textarea id="hook" rows="2"></textarea><label>ویڈیو اسکرپٹ</label><textarea id="script" rows="7"></textarea><p class="note">حدیث، حوالہ اور صحت کی تصدیق معتبر ماخذ سے کریں۔ ایپ حدیث خود ایجاد یا verify نہیں کرتی۔</p><button class="approve" id="approve">منظور کریں</button><p id="status">ابھی منظوری نہیں دی گئی۔</p></section><section class="panel"><h2>اردو آواز کا ٹیسٹ</h2><button id="speak">اردو آواز سنیں</button><p class="note">ابتدائی ورژن: مکمل متحرک مناظر اور MP4 رینڈرنگ ابھی شامل نہیں۔</p></section></main><footer>Powered by Ameen</footer></div><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b16">
+<title>Vedio Creation</title>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand">V<span>●</span></div>
+<div><h1>Vedio Creation</h1><p>Create Islamic Shorts in Urdu</p></div>
+</header>
+<main>
+<section class="panel">
+<h2>Choose a Topic</h2>
+<input id="search" placeholder="Search topics...">
+<select id="topic" aria-label="Choose an Islamic topic"></select>
+<label for="hadith">Original Hadith Text (optional Arabic quotation)</label>
+<textarea id="hadith" rows="3" placeholder="Enter the exact verified Hadith text"></textarea>
+<label for="source">Book and Reference</label>
+<input id="source" placeholder="Book name and Hadith number">
+<label for="grade">Authenticity Grade</label>
+<select id="grade">
+<option value="درجہ درج کریں">Choose a grade</option>
+<option value="صحیح">Sahih</option>
+<option value="حسن">Hasan</option>
+<option value="تحقیق درکار">Needs verification</option>
+</select>
+<button id="draft">Generate Urdu Script</button>
+</section>
+<section class="panel">
+<h2>Review and Approve Script</h2>
+<label for="hook">Opening Hook (Hadith-based)</label>
+<textarea id="hook" rows="2" placeholder="Your Urdu opening hook will appear here"></textarea>
+<label for="script">Video Script (Urdu)</label>
+<textarea id="script" rows="7" placeholder="Your Urdu narration and subtitles draft will appear here"></textarea>
+<p class="note">Verify the exact Hadith, reference and authenticity with a reliable source or qualified scholar. This app does not invent or independently verify Hadith.</p>
+<button class="approve" id="approve">Approve Script</button>
+<p id="status">Waiting for your script.</p>
+</section>
+<section class="panel">
+<h2>Urdu Voice Test</h2>
+<button id="speak">Play Urdu Voice Sample</button>
+<p class="note">Narration language: natural Urdu as commonly spoken in India and Pakistan—not Arabic. Arabic is used only for original Quran or Hadith quotations when appropriate.</p>
+<p class="note">Prototype limitation: animated scenes and MP4 rendering are not included yet. Voice availability depends on your device.</p>
+</section>
+</main>
+<footer>Powered by Ameen</footer>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
