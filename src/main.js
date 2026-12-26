@@ -163,7 +163,7 @@ $('aiGenerate').onclick=async()=>{
   if(!dataUrl)throw new Error('The provider returned no image. Check model access, API billing and key permissions.');
   pendingAIImage={id:Number($('aiImageProject').value),type:$('aiImageType').value,dataUrl};
   $('aiImagePreview').src=dataUrl;$('aiImagePreview').classList.remove('hidden');$('aiImageStatus').textContent='Image created. Saving it to this project automatically…';
-  $('aiImageSave').classList.remove('hidden');
+  $('aiImageSave').classList.remove('hidden');$('aiImageSave').click();
  }catch(err){$('aiImageStatus').textContent='Could not generate image: '+err.message+' Check internet, API key, model access and provider billing.';}
  finally{$('aiGenerate').disabled=false;}
 };
