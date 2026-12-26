@@ -24,6 +24,21 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npx cap add android
+      - name: Add Maven Central mirror to reduce rate-limit failures
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("android/capacitor.settings.gradle", "android/settings.gradle", "android/build.gradle", "android/app/build.gradle"):
+              path = Path(name)
+              if not path.exists():
+                  continue
+              text = path.read_text()
+              mirror = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+              if mirror not in text and "mavenCentral()" in text:
+                  text = text.replace("mavenCentral()", mirror + "\\n        mavenCentral()")
+                  path.write_text(text)
+                  print("Added Maven Central mirror to", name)
+          PY
       - run: npx cap sync android
       - name: Build APK
         working-directory: android
