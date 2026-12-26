@@ -86,7 +86,7 @@ function attachPhoto(img,credit,p){
  photoCache.set(p.id,task);
  task.then(photo=>{
   if(!img.isConnected)return;
-  img.onload=()=>{img.classList.add('loaded');if(credit)credit.innerHTML='Photo: <a href="'+esc(photo.page)+'" target="_blank" rel="noopener">'+esc(photo.title)+'</a> · '+esc(photo.artist)+' · <a href="'+esc(photo.licenseUrl)+'" target="_blank" rel="noopener">'+esc(photo.license)+'</a>. Search: '+esc(photo.query||'reference photo')+'.';};
+  img.onload=()=>{img.classList.add('loaded');if(img.parentElement)img.parentElement.classList.add('photo-loaded');if(credit)credit.innerHTML='Photo: <a href="'+esc(photo.page)+'" target="_blank" rel="noopener">'+esc(photo.title)+'</a> · '+esc(photo.artist)+' · <a href="'+esc(photo.licenseUrl)+'" target="_blank" rel="noopener">'+esc(photo.license)+'</a>. Search: '+esc(photo.query||'reference photo')+'.';};
   img.onerror=()=>{img.alt='Photograph could not be loaded. Open source page for image.';img.classList.add('photo-error');if(credit)credit.innerHTML='Image could not load. <a href="'+esc(photo.page)+'" target="_blank" rel="noopener">Open original source</a>.';};
   img.src=photo.url;img.alt='Real reference photograph for '+p.title+' — '+photo.title;
  }).catch(()=>{if(credit)credit.textContent='Photo search unavailable while offline. Connect to the internet to load source photographs.';});
