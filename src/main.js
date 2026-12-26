@@ -145,7 +145,7 @@ $('aiGenerate').onclick=async()=>{
  const provider=$('aiProvider').value,key=$('aiApiKey').value.trim(),prompt=$('aiImagePrompt').value.trim();
  if(!key){$('aiImageStatus').textContent='Connect '+provider+' with an API key first.';return;}
  localStorage.setItem('ameen-ai-provider',provider);localStorage.setItem('ameen-ai-key-'+provider,key);
- if(provider==='claude'){$('aiImageStatus').textContent='Claude's API does not return generated images. Select OpenAI or Gemini to create and automatically save an image.';return;}
+ if(provider==='claude'){$('aiImageStatus').textContent='Claude API does not return generated images. Select OpenAI or Gemini to create and automatically save an image.';return;}
  $('aiGenerate').disabled=true;$('aiImageStatus').textContent='Sending project title and diagram instructions to '+provider+'…';
  try{
   let dataUrl='';
