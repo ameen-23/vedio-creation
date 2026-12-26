@@ -12,3 +12,13 @@
 .detail-real-photo.loaded{opacity:1}.detail-photo-wrap.photo-loaded .photo-placeholder{display:none}
 .image-credit{font-size:10px;line-height:1.7;color:#92a9b7;margin:9px 2px 0;overflow-wrap:anywhere}
 .image-credit a{color:var(--mint);text-decoration:underline}
+
+/* AI image connect editor */
+.ai-add-image{margin:10px 0 2px;background:#183c35;color:#8ff0c9;border:1px solid #3b9a77;border-radius:10px;padding:11px 14px;font:700 11px Manrope;cursor:pointer;width:100%}
+.ai-image-panel{max-width:680px}.ai-label{display:grid;gap:7px;margin:13px 0;color:#bfe5d6;font-size:11px;font-weight:800}
+.ai-label select,.ai-label input,.ai-label textarea{width:100%;background:#081620;border:1px solid #315064;border-radius:9px;padding:12px;color:#edf7fb;font:12px Manrope;outline:none}
+.ai-label textarea{resize:vertical;line-height:1.55}.ai-note,.ai-status,.ai-security{font-size:11px;line-height:1.65;color:#9db4c2}
+.ai-primary,.ai-secondary{width:100%;padding:13px;border-radius:10px;font:800 12px Manrope;cursor:pointer;margin:8px 0}
+.ai-primary{background:#4bc79b;color:#06251c;border:1px solid #78e5bd}.ai-secondary{background:#183b50;color:#d4efff;border:1px solid #477b9c}
+.ai-primary:disabled{opacity:.5}.ai-preview{display:block;width:100%;max-height:430px;object-fit:contain;background:#07131c;border:1px solid #355568;border-radius:12px;margin-top:12px}
+.saved-circuit-image{display:block;width:100%;height:auto;max-height:600px;object-fit:contain;background:#fff}
