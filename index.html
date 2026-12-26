@@ -1,52 +1,47 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b16">
 <title>Vedio Creation</title>
 </head>
 <body>
 <div id="app">
-<header><div class="brand">V<span>●</span></div><div><h1>Vedio Creation</h1><p>Create Islamic Shorts with English text and Hindi voice</p></div></header>
-<main>
-<section class="panel">
-<h2>Choose a Topic</h2>
-<input id="search" placeholder="Search topics...">
-<select id="topic" aria-label="Choose an Islamic topic"></select>
-<label for="hadith">Exact Hadith Text (Arabic or verified translation)</label>
-<textarea id="hadith" rows="3" placeholder="Enter the exact Hadith text. Do not paraphrase it here."></textarea>
-<label for="source">Book and Reference</label>
-<input id="source" placeholder="Book name and Hadith number">
-<label for="grade">Authenticity Grade</label>
-<select id="grade">
-<option value="">Choose a grade</option>
-<option value="Sahih">Sahih</option>
-<option value="Hasan">Hasan</option>
-<option value="Needs verification">Needs verification</option>
-</select>
-<button id="draft">Generate English Text + Hindi Voice Script</button>
-</section>
-<section class="panel">
-<h2>Review and Approve</h2>
-<label for="hook">Opening Hook (English on-screen text)</label>
-<textarea id="hook" rows="2" placeholder="English opening hook appears here"></textarea>
-<label for="script">Video Text / English Subtitles</label>
-<textarea id="script" rows="7" placeholder="English text for the video appears here"></textarea>
-<label for="narration">Hindi Voice Narration (spoken)</label>
-<textarea id="narration" rows="7" placeholder="Hindi narration appears here"></textarea>
-<p class="note">The English text and Hindi narration are separate. The narration uses Hindi (India). Verify the Hadith wording, reference and grade with a reliable source or qualified scholar.</p>
-<button class="approve" id="approve">Approve Script</button>
-<p id="status">Waiting for your script.</p>
-</section>
-<section class="panel">
-<h2>Hindi Voice Test</h2>
-<button id="speak">Play Hindi Voice</button>
-<p class="note">Voice language: Hindi (India), hi-IN. The actual voice depends on the Hindi voices installed on your Android device.</p>
-<p class="note">Prototype limitation: animated scenes and MP4 rendering are not included yet.</p>
-</section>
-</main>
-<footer>Powered by Ameen</footer>
+  <header><div class="logo">V<span>✦</span></div><div><p class="eyebrow">AMEEN STUDIO</p><h1>Islamic Shorts Maker</h1><p class="sub">One topic. One tap. Your Short.</p></div></header>
+  <main>
+    <section class="creator">
+      <label for="topic">SELECT ISLAMIC TOPIC</label>
+      <select id="topic" aria-label="Select Islamic topic"></select>
+      <button id="start" class="start"><span>✦</span> START CREATING</button>
+      <p class="hint">Gemini writes the script. The app prepares Hindi narration, illustrated scenes and a video.</p>
+    </section>
+    <section id="progress" class="progress hidden" aria-live="polite">
+      <div class="spinner"></div><h2 id="stage">Getting ready…</h2><p id="detail">Please keep the app open.</p>
+      <div class="bar"><i id="barfill"></i></div>
+    </section>
+    <section id="result" class="result hidden">
+      <h2>Your Islamic Short</h2>
+      <div id="preview" class="preview"></div>
+      <div class="actions">
+        <button id="play" class="secondary">▶ Play Hindi voice</button>
+        <button id="download" class="start">↓ Export video</button>
+      </div>
+      <p id="resultnote" class="hint"></p>
+    </section>
+    <p id="status" class="status" role="status">Choose a topic and tap Start.</p>
+  </main>
+  <footer>Powered by Ameen · Verify religious references before sharing.</footer>
+</div>
+<div id="keygate" class="overlay hidden">
+  <section class="keycard">
+    <div class="keyicon">✦</div><h2>Connect Gemini</h2>
+    <p>Enter your Gemini API key once. It stays on this device and is not included in the APK.</p>
+    <input id="apikey" type="password" autocomplete="off" placeholder="Paste Gemini API key">
+    <button id="savekey" class="start">SAVE AND CONTINUE</button>
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a Gemini API key</a>
+    <p class="tiny">Free-tier access and limits depend on your Google AI Studio project. Never share your key.</p>
+  </section>
 </div>
 <script type="module" src="/src/main.js"></script>
 </body>
