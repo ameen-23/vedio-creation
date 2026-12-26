@@ -1,6 +1,6 @@
 # AMEEN Arduino Science Projects Studio
 
-Android app built with Vite + Capacitor. The library contains 220 Arduino/electronics project guides across 20 categories, including project requirements, pin-to-pin connection lists, starter sketches, working explanations and beginner electronics lessons.
+Android app built with Vite + Capacitor. The library contains 253 Arduino/electronics project guides across 23 categories, including robot cars, advanced robotics, and ESP32 AI assistant projects, including project requirements, pin-to-pin connection lists, starter sketches, working explanations and beginner electronics lessons.
 
 ## Project photographs
 - Each project searches Wikimedia Commons for a real, openly licensed photograph using the project name and its sensor/module.
