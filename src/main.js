@@ -138,14 +138,14 @@ function openAIImageEditor(id,type){
 function closeAIImageEditor(){$('aiImageModal').classList.add('hidden');document.body.classList.remove('locked');}
 $('aiImageClose').onclick=closeAIImageEditor;
 $('aiImageModal').addEventListener('click',e=>{if(e.target===$('aiImageModal'))closeAIImageEditor();});
-$('aiProvider').onchange=()=>{$('aiApiKey').value=localStorage.getItem('ameen-ai-key-'+$('aiProvider').value)||'';$('aiProviderNote').textContent=$('aiProvider').value==='claude'?'Claude can prepare/refine the image prompt, but Claude API does not generate image files. Use ChatGPT or Gemini for automatic image creation.':'Your API key is saved only in this browser on this device. API usage may be billed by the provider.';};
+$('aiProvider').onchange=()=>{$('aiApiKey').value=localStorage.getItem('ameen-ai-key-'+$('aiProvider').value)||'';$('aiProviderNote').textContent=$('aiProvider').value==='claude'?'Claude API does not return generated image files. Use OpenAI or Gemini for automatic image creation.':'Your API key is saved only in this browser on this device. API usage may be billed by the provider.';};
 $('aiConnect').onclick=()=>{const provider=$('aiProvider').value,key=$('aiApiKey').value.trim();if(!key){$('aiImageStatus').textContent='Paste your '+provider+' API key first.';return;}localStorage.setItem('ameen-ai-provider',provider);localStorage.setItem('ameen-ai-key-'+provider,key);$('aiImageStatus').textContent=provider+' key saved on this device. Ready to generate.';};
 let pendingAIImage=null;
 $('aiGenerate').onclick=async()=>{
  const provider=$('aiProvider').value,key=$('aiApiKey').value.trim(),prompt=$('aiImagePrompt').value.trim();
  if(!key){$('aiImageStatus').textContent='Connect '+provider+' with an API key first.';return;}
  localStorage.setItem('ameen-ai-provider',provider);localStorage.setItem('ameen-ai-key-'+provider,key);
- if(provider==='claude'){$('aiImageStatus').textContent='Claude can write prompts but its API does not return generated images. Select ChatGPT or Gemini to create and automatically save an image.';return;}
+ if(provider==='claude'){$('aiImageStatus').textContent='Claude's API does not return generated images. Select OpenAI or Gemini to create and automatically save an image.';return;}
  $('aiGenerate').disabled=true;$('aiImageStatus').textContent='Sending project title and diagram instructions to '+provider+'…';
  try{
   let dataUrl='';
