@@ -1,1 +1,15 @@
-# Vedio Creation\n\nUrdu Islamic Shorts script-preparation Android prototype. Includes topic picker, user-supplied Hadith/source/authenticity fields, Hadith-based opening hook, editable script, approval step and optional device Urdu speech test.\n\n## Build APK\nGitHub Actions builds a debug APK when code is pushed or when workflow_dispatch is run. Open Actions, choose Build Android APK, and run workflow. Download the artifact named vedio-creation-debug-apk.\n\n## Religious accuracy\nThis app does not fetch or verify Hadith. Verify exact wording, source, reference and grading with reliable sources or a qualified scholar. Do not depict Allah or Prophet Muhammad ﷺ.\n\n## Current limitations\nThis is an early prototype. It does not yet render animated stick-man scenes or export MP4. Speech depends on Android TTS support.
+# AMEEN Arduino Science Projects Studio
+
+Android app built with Vite + Capacitor. Includes 110 Arduino/electronics project guides, a project illustration and separate labelled wiring diagram for every project, component lists, pin mappings, starter sketches, explanations and beginner lessons.
+
+## Build APK
+1. Open Actions in this repository.
+2. Choose Build Android APK.
+3. Tap Run workflow (or wait for the push-triggered build).
+4. Download the artifact named ameen-arduino-science-studio-apk.
+
+## Visuals
+Both project and connection visuals are generated locally as SVG diagrams by the app. They are not empty placeholders or remote image dependencies. Project views are illustrative build previews, not photographs of tested physical assemblies.
+
+## Safety
+Verify module pin labels, voltage and current before powering. Use suitable drivers and external supplies for motors and high-current loads. Never connect mains electricity to Arduino or breadboards. Some projects are prototypes and need further hardware/software refinement.
