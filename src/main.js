@@ -1,5 +1,6 @@
 import './style.css';
 import { Share } from '@capacitor/share';
+import { Filesystem, Directory } from '@capacitor/filesystem';
 const $=id=>document.getElementById(id);
 const P={
 ultrasonic:{sensor:'HC-SR04 ultrasonic sensor',pins:[['VCC','5V'],['GND','GND'],['TRIG','D9'],['ECHO','D10']],parts:['HC-SR04 sensor'],why:'It sends an ultrasonic pulse and measures the time for the echo to return. Distance is calculated from round-trip time.',lesson:'Sound reflects from an object. The Arduino converts echo time into distance.',video:'hc-sr04 arduino tutorial'},
@@ -123,6 +124,35 @@ const AI_DB='ameen-project-ai-images-v1';
 function openImageDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(AI_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore('images');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function getProjectImage(id,type){try{const db=await openImageDB();return await new Promise((resolve,reject)=>{const r=db.transaction('images').objectStore('images').get(id+':'+type);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}catch{return null;}}
 async function saveProjectImage(id,type,dataUrl){const db=await openImageDB();return new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite');tx.objectStore('images').put(dataUrl,id+':'+type);tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);});}
+async function readAllProjectImages(){
+ const db=await openImageDB();
+ return new Promise((resolve,reject)=>{const req=db.transaction('images').objectStore('images').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});
+}
+async function buildImageBackup(){
+ const db=await openImageDB();
+ const images=await new Promise((resolve,reject)=>{const tx=db.transaction('images');const store=tx.objectStore('images');const keys=store.getAllKeys(),values=store.getAll();tx.oncomplete=()=>resolve(keys.result.map((key,i)=>({key:String(key),data:values.result[i]})));tx.onerror=()=>reject(tx.error);});
+ return {format:'ameen-science-studio-image-backup',version:1,createdAt:new Date().toISOString(),images};
+}
+async function saveBackupFile(){
+ const backup=await buildImageBackup();
+ if(!backup.images.length)throw new Error('There are no imported images to back up yet.');
+ const json=JSON.stringify(backup);
+ const saved=await Filesystem.writeFile({path:'AMEEN-Science-Studio-Images-Backup.json',data:json,directory:Directory.Cache,encoding:'utf8'});
+ await Share.share({title:'AMEEN Science Studio image backup',text:'Save this backup file to your phone Downloads folder or cloud drive. Restore it after reinstalling the app.',files:[saved.uri],dialogTitle:'Save your image backup'});
+ return backup.images.length;
+}
+async function restoreBackupFile(file){
+ const text=await file.text(),backup=JSON.parse(text);
+ if(backup.format!=='ameen-science-studio-image-backup'||!Array.isArray(backup.images))throw new Error('This is not a valid AMEEN image backup.');
+ const db=await openImageDB();
+ await new Promise((resolve,reject)=>{const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');for(const item of backup.images){if(typeof item.key==='string'&&typeof item.data==='string'&&item.data.startsWith('data:image/'))store.put(item.data,item.key);}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ render();
+ return backup.images.length;
+}
+$('backupImages').onclick=async()=>{try{$('backupStatus').textContent='Preparing backup…';const count=await saveBackupFile();$('backupStatus').textContent=count+' image(s) included. Save the shared JSON file to Downloads or Drive.';}catch(e){$('backupStatus').textContent='Backup not completed: '+e.message;}};
+$('restoreImages').onclick=()=>$('restoreImageFile').click();
+$('restoreImageFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{$('backupStatus').textContent='Restoring images…';const count=await restoreBackupFile(file);$('backupStatus').textContent='Restored '+count+' image(s). Open a project to view them.';}catch(err){$('backupStatus').textContent='Restore failed: '+err.message;}e.target.value='';};
+
 function imagePrompt(p,type){
  const board=p.board||'Arduino Uno R3';
  if(type==='thumbnail')return 'Create a photorealistic educational project thumbnail for the electronics project "'+p.title+'". Show the real assembled prototype clearly, using '+board+' and these exact project components: '+p.parts.join(', ')+'. The image must communicate the project title, not show a generic Arduino board. Bright clean electronics workbench, realistic wires and modules, polished product photography, landscape 4:3 composition, no text, no logos, no watermark.';
@@ -169,7 +199,7 @@ $('aiImageFile').onchange=async e=>{
    }else if(Number($('detailTitle').dataset.projectId)===p.id){
     $('detailWiringImage').innerHTML='<img class="saved-circuit-image" src="'+dataUrl+'" alt="Imported circuit diagram for '+esc(p.title)+'">';
    }
-   $('aiImageStatus').textContent='Imported and saved to '+p.title+'. The project visual has been replaced on this device.';
+   $('aiImageStatus').textContent='Imported and saved to '+p.title+'. Use “Backup images” to save a copy outside the app before uninstalling.';$('backupStatus').textContent='A new image was saved. Create an external backup before uninstalling.';
   }catch(err){$('aiImageStatus').textContent='Could not save the image: '+err.message;}
   e.target.value='';
  };
