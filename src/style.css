@@ -27,3 +27,9 @@
 .ai-import-box b{font-size:12px;color:#bcebd9}.ai-import-box p{font-size:11px;line-height:1.6;color:#a8bdc9}
 
 .code-editor-wrap{margin-top:12px;padding:12px;border:1px solid #3a7181;border-radius:12px;background:#0d1c28}.code-editor-wrap textarea{width:100%;min-height:220px;resize:vertical;background:#08131d;color:#d9f5ea;border:1px solid #456477;border-radius:9px;padding:12px;font:13px/1.5 monospace}.code-editor-wrap select{display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#08131d;color:#fff;border:1px solid #456477}.code-editor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.code-editor-actions button{margin:0}
+
+
+.backup-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 20px;padding:14px;border:1px solid rgba(104,190,255,.22);border-radius:16px;background:rgba(13,31,46,.72)}
+.backup-tools button{border:1px solid rgba(106,190,255,.45);border-radius:10px;padding:11px 14px;background:#12334a;color:#eaf7ff;font-weight:700}
+.backup-tools button:first-child{background:#176b55;border-color:#35c99a}
+.backup-tools p{flex-basis:100%;margin:0;color:#b9cbd8;font-size:12px;line-height:1.5}
